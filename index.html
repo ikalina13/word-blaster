@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Word blaster</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>WORD BLASTER</h1>
+      <span class="stat">Score <b id="score">0</b></span>
+      <span class="stat">Level <b id="level">1</b></span>
+      <span class="hp stat"
+        >HP <span class="bar"><i id="hpbar"></i></span> <b id="hp">100</b></span
+      >
+    </header>
+    <div id="wrap">
+      <canvas id="c"></canvas>
+      <div id="typed"></div>
+      <div id="bossline" hidden>
+        <small>TYPE THIS TO DEFEAT THE BOSS</small><span id="bosstext"></span>
+      </div>
+      <input
+        id="kb"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-label="Type here"
+      />
+      <div class="ov" id="start">
+        <div class="card">
+          <button id="go">PLAY</button>
+          <p class="by">made by <b>Jancen</b></p>
+        </div>
+      </div>
+      <div class="ov" id="over" hidden>
+        <div class="card">
+          <h2>GAME OVER</h2>
+          <p id="final"></p>
+          <button id="again">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>
