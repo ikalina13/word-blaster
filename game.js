@@ -177,7 +177,7 @@ if (k === "slow") {
 
 
 }
-is (k === "shield") {
+if (k === "shield") {
     shields = 3;
     msg = "SHIELD UP!";  // SHIELD FUNCTION
 
@@ -417,7 +417,7 @@ function stopMusic() {
 
         boss.hit = 1.12;
 
-        shots.push({...tip(), tx: boss.x + (Math.random() - 0.5) * 60, ty: boss.y life: 0.12});
+        shots.push({...tip(), tx: boss.x + (Math.random() - 0.5) * 60, ty: boss.y, life: 0.12});
 
 
         blasterSound();
@@ -447,14 +447,11 @@ function stopMusic() {
     for(let i = 0; i < 5; i++)
 
         boom(
-            boss.x + (Math.random() - 0.5) * 200,
-
-            boss.y + (Math.random() - 0.5) * 60,
-
-            i % 2 ? "#ff3d7f" : #ffd23f,
-            40,
-
-        );
+  boss.x + (Math.random() - 0.5) * 200,
+  boss.y + (Math.random() - 0.5) * 60,
+  i % 2 ? "#ff3d7f" : "#ffd23f",
+  40,
+);
 
         shake = 0.6;
         boss = null;
@@ -537,6 +534,6 @@ function stopMusic() {
         fire = [];
 
         msgT = 0;
-        
+
     }
   
