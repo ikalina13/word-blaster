@@ -535,7 +535,205 @@ function stopMusic() {
 
         msgT = 0;
 
+        $("bossline").hidden = true;
+
+        $("start").hidden = true;
+
+        $("over").hidden = true;
+
+        running = true;
+
+
+        hud();
+
+        kb.focus();
+
+        if (ac && ac.state !== "running") ac.resume().catch(() => {});
+
+    
+
     }
+
+    function hud() {
+
+      $("score").textContent = score;
+
+      $("level").textContent = level;
+
+      $("hp").textContent = hp;
+
+      $("hpbar").style.width = hp + "%";
+
+      $("typed").textContent = typed;
+
+    }
+
+    function boom(x, y, col, n) {
+
+      for (let i = 0; i < n; i++) {
+
+        const a = Math.random() * 6.28,
+
+        s = 60 + Math.random() * 220;
+
+        bits.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.7, col});
+
+      }
+    }
+
+    function key(ch) {
+      if (!running) return;
+      if (mode !== "normal") {
+        bossKey(ch);
+
+        return;
+      }
+
+      ch = ch.toLowerCase();
+
+      if (!/^[a-z]$/.test(ch)) return;
+
+      if (!target) {
+
+        const c = words.filter((w) => w.text[0] === ch).sort((a, b) => b.y - a.y)[0];
+
+        if (!c) {
+
+          flash = 0.2;
+
+          return;
+
+        }
+
+        target = c;
+        typed = "";
+
+      }
+    }
+
+    if (target.text[typed.length] === ch) {
+      typed += ch;
+
+      shots.push({...tip(), tx: target.x + target.w / 2, ty: target.y, life: 0.12});
+
+      blasterSound();
+
+      if (typed === target.text) {
+
+        play("explosion", 0.8);
+
+        boom(target.x + target.w / 2, target.y, "#ffd23f", 26);
+
+        score += target.text.length * 10;
+
+        const done = target;
+
+        words = words.filter((w) => w !== target);
+
+        target = null;
+
+        typed = "";
+
+        if (done.pu) usePU(done.pu);
+
+        level = 1 + Math.floor(score / 300);
+
+        if (bossN < BOSSES.length && score >= BOSSES[bossN].at) {
+
+          hud();
+
+          startBoss();
+
+          return;
+
+        }
+      }
+    } else flash = 0.2;
+    hud();
+  
+  kb.addEventListener("input", () => {
+    for (const ch of kb.value) key(ch);
+    kb.value = "";
+  });
+
+  kb.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace" || e.key === "Escape") {
+      target = null;
+      typed = "";
+
+      hud();
+
+      e.preventDefault();
+
+    }
+    if (e.key === "Enter" && !running) start();
+  }) ;
+
+
+  cv.addEventListener("pointerdown", () => kb.focus());
+
+  $("go").addEventListener("click", start);
+
+  $("again").addEventListener("click", start);
+
+  document.addEventListener("keydown", (e) => {
+
+    if (document.activeElement !== kb && running) {
+      kb.focus();
+
+    }
+  });
+
+
+  function loop(t) {
+
+    const dt = Math.min(0.05, (t - last) / 1000 || 0);
+
+    last = t;
+
+    if (running) {
+      if (mode === "normal") {
+        spawnT -= dt;
+
+        if (spawnT <=0) {
+          spawn();
+
+          spawnT = Math.max(0.9, 2.6 - level * 0.18);
+        }
+      }
+
+      slowT = Math.max(0, slowT - dt);
+      const sdt = slowT > 0 ? dt * 0.4 : dt;
+
+      for (const w of words) w.y += w.v * sdt;
+
+      for (const w of words.filter((w) => w.y > GROUND()))  {
+
+        if (w === target) {
+          target = null;
+          typed = "";
+
+        }
+        words = words.filter((x) => x !== w);
+        if (w.pu) boom(w.x + w.w / 2, GROUND(), PU[w.pu].col, 12);
+        else hit(20, w.x + w.w / 2);
+
+      }
+
+      if (boss) {
+        boss.hit = Math.max(0, boss.hit - dt);
+
+
+        // ------  AVOIDANT FOID keeps drifting on the middle
+
+        if (boss.def.drift)
+          boss.x = W / 2 + Math.sin((t / 1000) * 0.7) * Math.min(W * 0.3, W/ 2 - bossH() * 0.5);
+      }
+    }
+  }
+
+
+
   
 
     // test commit again idk why it wont update on the hc web
