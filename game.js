@@ -728,12 +728,190 @@ function stopMusic() {
 
         if (boss.def.drift)
           boss.x = W / 2 + Math.sin((t / 1000) * 0.7) * Math.min(W * 0.3, W/ 2 - bossH() * 0.5);
+        else boss.x = W/2;
+        if (mode === "intro") {
+          boss.y = Math.min(40 + bossH() / 2, boss.y + 160 * dt);
+          if (msgT <= 0) {
+
+            mode = "boss";
+            msg = "";
+
+            bosstext();
+
+            $("bossline").hidden = false;
+          }
+        } else {
+
+          // BOSS MAN DROPS THE FIREBALLS ON THE BOTTOM 
+
+          boss.y += Math.max(4, (GROUND() - bossH() - 80) / 75) * sdt;
+
+          boss.fireT -= sdt;
+
+         if (boss.fireT <= 0) {
+  boss.fireT = 5;
+
+  fire.push({
+
+    x: boss.x + (Math.random() < 0.5 ? -1 : 1) * bossH() * 0.38,
+
+    y: boss.y - bossH() * 0.25,
+
+    tx: 40 + Math.random() * (W - 80),
+  });
+}
+          
+
+        }
+
+        if (boss.y + bossH() / 2 > GROUND() - 20) {
+          hurt(100, w/ 2);
+
+        }
       }
+    }
+     for (const f of fire) {
+        f.y += 170 * sdt;
+        f.x += (f.tx - f.x) * sdt * 0.8;
+      }
+      for (const f of fire.filter((f) => f.y > GROUND())) {
+        fire = fire.filter((x) => x !== f);
+        hit(10, f.x);
     }
   }
 
 
+  msgT = Math.max(0, msgT - dt);
+  for (const s of shots) s.life -= dt;
+
+  shots = shots.filter((s) => s.life > 0);
+
+  for (const b of bits) {
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vy += 300 * dt;
+    b.life -= dt;
+
+  }
+
+  bits = bits.filter((b) => b.life > 0);
+  shake = Math.max(0, shake - dt);
+  flash = Math.max(0, flash - dt);
+
+    draw(t / 1000);
+
+    requestAnimationFrame(loop);
+
+    function draw(time) {
+      ctx.save();
+
+      if (shake)
+        ctx.translate(
+      ((Math.random() - 0.5) * 12 * shake) / 0.35,
+
+        ((Math.random() - 0.5) * 12 * shake) / 0.35,
+      );
+
+      const gy = GROUND();
+
+      if (bgImg.complete && bgImg.width) {
+
+        // MY BACKGROUND SETTING SCALED
+
+        ctx.fillstyle = "#fff";
+
+        ctx.fillRect(-20, -20, W + 40, H + 40);
+
+        const k = Math.max(W / bgImg.width, H / bgImg.height),
+
+        bw = bgImg.width * k,
+
+        bh = bgImg.height * k;
+
+        ctx.drawImage(bgImg, (W - bw) / 2, (H - bh) / 2, bw, bh);
+
+      } else {
+        ctx.fillStyle = "#fff";
+
+        ctx.fillRext(-20, -20, W + 40, H + 40);
+
+      }
+      if (boss) boss.def.draw(time);
+
+    }
+
+    // ---------- FIRE BALLZZ -------------
+
+    if (boss && boss.def.proj === "heart") {
+      ctx.font = "30px sans-serif";
+      ctx.textAlign = "center";
+
+      ctx.textbaseline = "middle";
+
+      for (const f of fire) ctx.fillText("💔", f.x, f.y);
+
+      ctx.textAlign = "start";
+
+    } else if (boss && boss.def.music) {
+
+      ctx.font = "bold 30px sans-serif";
+
+      ctx.textAlign = "center";
+
+      ctx.textBaseline = "middle";
+
+      for (const f of fire) {
+
+        ctx.shadowColor = "#4dff88";
+
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "4dff88";
+
+        ctx.fillText("♪", f.x, f.y);
+
+        ctx.shadowBlur = 0;
+
+      }
+
+      ctx.textAlign = "start";
+
+    }else
+
+      for (const f of fire) {
+        ctx.fillStyle = "rgba(255,120,40,.35";
+
+        ctx.beginPath();
+
+        ctx.arc(f.x, f.y - 10, 14, 0, 7);
+
+        ctx.fill();
+
+        ctx.fillStyle = "#ffb13d";
+
+        ctx.beginPath();
+
+        ctx.arc(f.x, f.y, 9, 0, 7);
+
+        ctx.fill();
+
+        ctx.fillStyle = "#fff3c4";
+
+        ctx.beginPath();
+
+        ctx.arc(f.x, f.y, 4, 0, 7);
+
+        ctx.fill();
+
+      }
+
+    
 
   
 
-    // test commit again idk why it wont update on the hc web
+
+  
+// Up, Up, Down, Down, Left, Right, Left, Right, B, A
+
+
+// seperate all the codes after  this whole ass spaghetti code
